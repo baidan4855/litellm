@@ -720,11 +720,18 @@ class LiteLLMAnthropicMessagesAdapter:
                             )
                         )
 
-            # Handle text content
-            if choice.message.content is not None:
+            # Handle text content (only add if non-empty)
+            if choice.message.content is not None and choice.message.content != "":
                 new_content.append(
                     AnthropicResponseContentBlockText(
                         type="text", text=choice.message.content
+                    )
+                )
+            # Handle reasoning_content field for providers like Zhipu AI
+            elif hasattr(choice.message, "reasoning_content") and choice.message.reasoning_content:
+                new_content.append(
+                    AnthropicResponseContentBlockText(
+                        type="text", text=str(choice.message.reasoning_content)
                     )
                 )
             # Handle tool calls (in parallel to text content)
